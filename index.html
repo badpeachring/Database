@@ -1,17 +1,77 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang='en'>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Database</title>
-  <link rel="manifest" href="manifest.json?v=1">
-  <script src="https://cdn.tailwindcss.com"></script>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'>
+<title>Database Vault</title>
+<link rel='manifest' href='./manifest.json?v=1'>
+<meta name='theme-color' content='#0f172a'>
+<link rel='stylesheet' href='./styles.css?v=1'>
 </head>
-<body class="bg-zinc-950 text-white min-h-screen flex items-center justify-center p-6">
-  <div class="text-center space-y-2">
-    <h1 class="text-2xl font-black">Database</h1>
-    <p class="text-xs text-zinc-400">Installable PWA ready for Patch 1</p>
+<body>
+<header class='topbar'>
+  <div class='title'>VAULT <span>DATABASE</span></div>
+  <button class='pill' id='btn-drive'>● Connect Drive</button>
+</header>
+<div id='toast' class='toast'>Saved</div>
+
+<main class='wrap'>
+  <div class='vault-switch'>
+    <button class='vbtn active' id='sw-work'>💼 Work Vault</button>
+    <button class='vbtn' id='sw-personal'>🏠 Personal Vault</button>
   </div>
-  <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=1');</script>
+
+  <div class='card'>
+    <div class='card-h'><div class='card-title' id='v-label'>WORK DRIVE STORAGE</div><span class='muted' id='v-status'>Ready</span></div>
+    <label class='upload-btn'>
+      <b>📷 Scan Page or Upload PDF / Photo</b>
+      <small>Saves full file directly to Google Drive + runs searchable OCR</small>
+      <input type='file' id='f-input' accept='image/*,.pdf,application/pdf' multiple style='display:none'>
+    </label>
+    <div class='grid2' style='margin-top:9px'>
+      <div><label>Default Folder</label><select id='f-folder'></select></div>
+      <div><label>Tag / Facility (Optional)</label><input id='f-tag' placeholder='e.g. Detroit Zoo'></div>
+    </div>
+    <div class='btn-row'>
+      <button class='btn-sm grn' id='btn-sync'>Sync Index with Drive</button>
+      <button class='btn-sm' id='btn-manual'>+ Text Note</button>
+    </div>
+  </div>
+
+  <div class='card'>
+    <div class='card-h'><div class='card-title'>Search Vault</div><span class='muted' id='d-count'>0 files</span></div>
+    <div class='grid2' style='margin-bottom:9px'>
+      <input id='q-search' placeholder='Search any word, name, date...'>
+      <select id='q-folder'></select>
+    </div>
+    <div id='d-list'></div>
+  </div>
+</main>
+
+<div class='modal-bg' id='m-doc'>
+  <div class='modal-box'>
+    <div class='card-h'><div class='card-title'>Document Details</div><button class='btn-sm' id='m-close'>✕</button></div>
+    <input type='hidden' id='m-id'>
+    <label>Title</label><input id='m-title'>
+    <div class='grid2' style='margin-top:8px'>
+      <div><label>Folder</label><select id='m-folder'></select></div>
+      <div><label>Tag / Facility</label><input id='m-tag'></div>
+    </div>
+    <label style='margin-top:8px'>Searchable OCR Text</label>
+    <textarea id='m-text' rows='10' style='font-size:12px;line-height:1.45'></textarea>
+    <div class='btn-row'>
+      <button class='btn-sm pri' id='m-open-drive'>Open Original in Drive</button>
+      <button class='btn-sm grn' id='m-save'>Save Edits</button>
+    </div>
+    <div class='btn-row'>
+      <button class='btn-sm' id='m-copy'>Copy Text</button>
+      <button class='btn-sm' id='m-del' style='color:#f87171;border-color:#ef4444'>Delete Record</button>
+    </div>
+  </div>
+</div>
+
+<script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
+<script src='./db-app.js?v=1'></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=1');</script>
 </body>
 </html>
