@@ -1,23 +1,11 @@
 {
-  "name": "Database",
+  "id": "/Database/",
+  "name": "Vault Database",
   "short_name": "Database",
   "start_url": "/Database/",
   "scope": "/Database/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#18181b",
-  "icons": [
-    {
-      "src": "./icon.png?v=1",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.png?v=1",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ]
+  "background_color": "#0b111a",
+  "theme_color": "#0f172a",
+  "icons": []
 }
