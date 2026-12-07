@@ -3,75 +3,162 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'>
-<title>Database Vault</title>
-<link rel='manifest' href='./manifest.json?v=1'>
-<meta name='theme-color' content='#0f172a'>
-<link rel='stylesheet' href='./styles.css?v=1'>
+<title>Vault — Document Scanner &amp; Archive</title>
+<link rel='manifest' href='./manifest.json?v=2'>
+<meta name='theme-color' content='#090d14'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<link rel='stylesheet' href='./styles.css?v=2'>
 </head>
 <body>
-<header class='topbar'>
-  <div class='title'>VAULT <span>DATABASE</span></div>
-  <button class='pill' id='btn-drive'>● Connect Drive</button>
-</header>
 <div id='toast' class='toast'>Saved</div>
 
-<main class='wrap'>
-  <div class='vault-switch'>
-    <button class='vbtn active' id='sw-work'>💼 Work Vault</button>
-    <button class='vbtn' id='sw-personal'>🏠 Personal Vault</button>
+<!-- ACCOUNT SIGN-IN GATE -->
+<section id='gate-screen' class='gate'>
+  <div class='gate-logo'>
+    <svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='#f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/><line x1='8' y1='13' x2='16' y2='13'/><line x1='8' y1='17' x2='13' y2='17'/></svg>
   </div>
+  <h1>Sign in to Vault</h1>
+  <p>Select your Google Drive workspace. Work and personal archives stay completely separate.</p>
 
-  <div class='card'>
-    <div class='card-h'><div class='card-title' id='v-label'>WORK DRIVE STORAGE</div><span class='muted' id='v-status'>Ready</span></div>
-    <label class='upload-btn'>
-      <b>📷 Scan Page or Upload PDF / Photo</b>
-      <small>Saves full file directly to Google Drive + runs searchable OCR</small>
-      <input type='file' id='f-input' accept='image/*,.pdf,application/pdf' multiple style='display:none'>
-    </label>
-    <div class='grid2' style='margin-top:9px'>
-      <div><label>Default Folder</label><select id='f-folder'></select></div>
-      <div><label>Tag / Facility (Optional)</label><input id='f-tag' placeholder='e.g. Detroit Zoo'></div>
+  <button class='acct-card work' id='gate-work'>
+    <div class='av w'>TBR</div>
+    <div class='acct-meta'>
+      <b>The Bespoke Renewal</b>
+      <span>thebespokerenewal@gmail.com</span>
+      <small>Company archive • Syncs directly to Lay A Weigh®</small>
     </div>
-    <div class='btn-row'>
-      <button class='btn-sm grn' id='btn-sync'>Sync Index with Drive</button>
-      <button class='btn-sm' id='btn-manual'>+ Text Note</button>
+    <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#94a3b8' stroke-width='2'><polyline points='9 18 15 12 9 6'/></svg>
+  </button>
+
+  <button class='acct-card pers' id='gate-pers'>
+    <div class='av p'>SM</div>
+    <div class='acct-meta'>
+      <b>Seth McNab</b>
+      <span>sethmcnab13@gmail.com</span>
+      <small>Private 5 TB personal vault • Strictly isolated</small>
     </div>
+    <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#94a3b8' stroke-width='2'><polyline points='9 18 15 12 9 6'/></svg>
+  </button>
+
+  <div class='gate-foot'>
+    <button class='link-btn' id='off-work'>Offline Work Cache</button>
+    <button class='link-btn' id='off-pers'>Offline Personal Cache</button>
   </div>
+</section>
 
-  <div class='card'>
-    <div class='card-h'><div class='card-title'>Search Vault</div><span class='muted' id='d-count'>0 files</span></div>
-    <div class='grid2' style='margin-bottom:9px'>
-      <input id='q-search' placeholder='Search any word, name, date...'>
-      <select id='q-folder'></select>
+<!-- SINGLE-ACCOUNT WORKSPACE -->
+<div id='app-shell' class='app-shell hidden'>
+  <header class='topbar'>
+    <div class='ws-brand'>
+      <span class='ws-dot'></span>
+      <div style='min-width:0'>
+        <div class='ws-name' id='ws-title'>The Bespoke Renewal</div>
+        <div class='ws-sub' id='ws-email'>thebespokerenewal@gmail.com</div>
+      </div>
     </div>
-    <div id='d-list'></div>
-  </div>
-</main>
+    <button class='acct-pill' id='btn-acct-menu'><span class='st-dot'></span><span id='acct-pill-txt'>Connect</span></button>
+  </header>
 
-<div class='modal-bg' id='m-doc'>
-  <div class='modal-box'>
-    <div class='card-h'><div class='card-title'>Document Details</div><button class='btn-sm' id='m-close'>✕</button></div>
-    <input type='hidden' id='m-id'>
-    <label>Title</label><input id='m-title'>
-    <div class='grid2' style='margin-top:8px'>
-      <div><label>Folder</label><select id='m-folder'></select></div>
-      <div><label>Tag / Facility</label><input id='m-tag'></div>
+  <main class='wrap'>
+    <div class='search-wrap'>
+      <svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2'><circle cx='11' cy='11' r='8'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>
+      <input id='q-search' placeholder='Search documents, text inside scans, dates...'>
     </div>
-    <label style='margin-top:8px'>Searchable OCR Text</label>
-    <textarea id='m-text' rows='10' style='font-size:12px;line-height:1.45'></textarea>
-    <div class='btn-row'>
-      <button class='btn-sm pri' id='m-open-drive'>Open Original in Drive</button>
-      <button class='btn-sm grn' id='m-save'>Save Edits</button>
+    <div class='chip-row' id='folder-chips'></div>
+    <div class='stat-bar'>
+      <span id='d-count'>0 documents</span>
+      <button class='link-btn' id='btn-sync-now' style='text-decoration:none;color:var(--acc)'>Sync Drive</button>
     </div>
-    <div class='btn-row'>
-      <button class='btn-sm' id='m-copy'>Copy Text</button>
-      <button class='btn-sm' id='m-del' style='color:#f87171;border-color:#ef4444'>Delete Record</button>
+    <div id='work-prog' class='prog'></div>
+    <div id='doc-grid' class='doc-grid'></div>
+  </main>
+
+  <div class='dock'>
+    <div class='dock-in'>
+      <label class='dock-btn pri'>
+        <svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.3'><path d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/><circle cx='12' cy='13' r='4'/></svg>
+        Scan Pages
+        <input type='file' id='cam-input' accept='image/*' capture='environment' style='display:none'>
+      </label>
+      <label class='dock-btn sec'>
+        <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='17 8 12 3 7 8'/><line x1='12' y1='3' x2='12' y2='15'/></svg>
+        Import PDF
+        <input type='file' id='pdf-input' accept='image/*,.pdf,application/pdf' multiple style='display:none'>
+      </label>
     </div>
   </div>
 </div>
 
+<!-- MULTI-PAGE CAMERA SCAN STUDIO MODAL -->
+<div class='modal' id='studio-modal'>
+  <div class='sheet'>
+    <div class='sh-h'><h2>Scan Studio</h2><button class='icon-x' id='st-close'>✕</button></div>
+    <div class='studio-stage'><img id='st-preview' alt='Scan preview'></div>
+    <div class='page-strip' id='st-strip'></div>
+    <div class='tool-strip'>
+      <button class='tbtn' id='st-f-orig'>Original</button>
+      <button class='tbtn on' id='st-f-doc'>Crisp Doc</button>
+      <button class='tbtn' id='st-f-bw'>B&amp;W Scan</button>
+      <button class='tbtn' id='st-rot'>Rotate 90°</button>
+    </div>
+    <div class='g2'>
+      <div><label class='fl'>Document Title</label><input class='fi' id='st-title' placeholder='Auto-named if blank'></div>
+      <div><label class='fl'>Folder</label><select class='fi' id='st-folder'></select></div>
+    </div>
+    <div id='st-tag-wrap'><label class='fl' id='st-tag-lbl'>Facility / Tag</label><input class='fi' id='st-tag' placeholder='Optional'></div>
+    <div id='st-prog' class='prog' style='margin-top:10px'></div>
+    <div class='brow'>
+      <label class='btn' style='text-align:center'>+ Add Page<input type='file' id='st-add-page' accept='image/*' capture='environment' style='display:none'></label>
+      <button class='btn pri' id='st-save-pdf'>Save PDF to Drive</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOCUMENT INSPECTOR MODAL -->
+<div class='modal' id='doc-modal'>
+  <div class='sheet'>
+    <div class='sh-h'><h2 id='m-head'>Document</h2><button class='icon-x' id='m-close'>✕</button></div>
+    <input type='hidden' id='m-id'>
+    <div id='m-thumb-box' class='studio-stage hidden'><img id='m-thumb' alt='Preview'></div>
+    <label class='fl'>Title</label><input class='fi' id='m-title'>
+    <div class='g2'>
+      <div><label class='fl'>Folder</label><select class='fi' id='m-folder'></select></div>
+      <div><label class='fl' id='m-tag-lbl'>Tag</label><input class='fi' id='m-tag'></div>
+    </div>
+    <label class='fl'>Searchable OCR Text</label>
+    <textarea class='fi' id='m-text' rows='8' style='font-size:12px;line-height:1.5'></textarea>
+    <div class='brow'>
+      <button class='btn pri' id='m-drive'>Open Original in Drive</button>
+      <button class='btn grn' id='m-save'>Save Changes</button>
+    </div>
+    <div class='brow'>
+      <button class='btn' id='m-copy'>Copy OCR Text</button>
+      <button class='btn dan' id='m-del'>Delete Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT MENU MODAL -->
+<div class='modal' id='acct-modal'>
+  <div class='sheet'>
+    <div class='sh-h'><h2>Account &amp; Sync</h2><button class='icon-x' id='am-close'>✕</button></div>
+    <div style='background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px'>
+      <b id='am-name' style='display:block;font-size:14px'></b>
+      <div id='am-email' style='font-size:12px;color:var(--mut);margin-top:2px'></div>
+      <div id='am-stat' style='font-size:12px;font-weight:700;color:var(--acc);margin-top:6px'></div>
+    </div>
+    <div class='brow'>
+      <button class='btn pri' id='am-conn'>Reconnect Drive</button>
+      <button class='btn grn' id='am-sync'>Sync Now</button>
+    </div>
+    <button class='btn dan' id='am-signout' style='width:100%;margin-top:10px'>Sign Out &amp; Switch Account</button>
+  </div>
+</div>
+
+<script src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'></script>
 <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
-<script src='./db-app.js?v=1'></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=1');</script>
+<script src='./db-core.js?v=2'></script>
+<script src='./db-scanner.js?v=2'></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=2');</script>
 </body>
 </html>
