@@ -3,63 +3,69 @@
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'>
-<title>Vault — Document Scanner &amp; Archive</title>
-<link rel='manifest' href='./manifest.json?v=2'>
+<title>Database — Master Vault &amp; Inventory Hub</title>
+<link rel='manifest' href='./manifest.json?v=3'>
 <meta name='theme-color' content='#090d14'>
 <meta name='apple-mobile-web-app-capable' content='yes'>
-<link rel='stylesheet' href='./styles.css?v=2'>
+<link rel='stylesheet' href='./styles.css?v=3'>
 </head>
 <body>
 <div id='toast' class='toast'>Saved</div>
-
 <!-- ACCOUNT SIGN-IN GATE -->
 <section id='gate-screen' class='gate'>
   <div class='gate-logo'>
     <svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='#f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/><line x1='8' y1='13' x2='16' y2='13'/><line x1='8' y1='17' x2='13' y2='17'/></svg>
   </div>
-  <h1>Sign in to Vault</h1>
-  <p>Select your Google Drive workspace. Work and personal archives stay completely separate.</p>
-
+  <h1>Sign in to Database</h1>
+  <p>Work stays strictly isolated for Lay A Weigh®. Personal acts as your Master Key to view Personal + shared Business data together.</p>
   <button class='acct-card work' id='gate-work'>
     <div class='av w'>TBR</div>
     <div class='acct-meta'>
-      <b>The Bespoke Renewal</b>
+      <b>The Bespoke Renewal (Work Only)</b>
       <span>thebespokerenewal@gmail.com</span>
-      <small>Company archive • Syncs directly to Lay A Weigh®</small>
+      <small>Business Docs, Tools &amp; Salvage • Feeds Lay A Weigh® only</small>
     </div>
     <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#94a3b8' stroke-width='2'><polyline points='9 18 15 12 9 6'/></svg>
   </button>
-
   <button class='acct-card pers' id='gate-pers'>
     <div class='av p'>SM</div>
     <div class='acct-meta'>
-      <b>Seth McNab</b>
+      <b>Seth McNab (Master View)</b>
       <span>sethmcnab13@gmail.com</span>
-      <small>Private 5 TB personal vault • Strictly isolated</small>
+      <small>5 TB Personal Vault + Read-Only Shared TBR Business Data</small>
     </div>
     <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#94a3b8' stroke-width='2'><polyline points='9 18 15 12 9 6'/></svg>
   </button>
-
   <div class='gate-foot'>
     <button class='link-btn' id='off-work'>Offline Work Cache</button>
     <button class='link-btn' id='off-pers'>Offline Personal Cache</button>
   </div>
 </section>
 
-<!-- SINGLE-ACCOUNT WORKSPACE -->
+<!-- MASTER WORKSPACE SHELL -->
 <div id='app-shell' class='app-shell hidden'>
   <header class='topbar'>
-    <div class='ws-brand'>
-      <span class='ws-dot'></span>
-      <div style='min-width:0'>
-        <div class='ws-name' id='ws-title'>The Bespoke Renewal</div>
-        <div class='ws-sub' id='ws-email'>thebespokerenewal@gmail.com</div>
+    <div class='top-row'>
+      <div class='ws-brand'>
+        <span class='ws-dot'></span>
+        <div style='min-width:0'>
+          <div class='ws-name' id='ws-title'>The Bespoke Renewal</div>
+          <div class='ws-sub' id='ws-email'>thebespokerenewal@gmail.com</div>
+        </div>
+      </div>
+      <div class='top-acts'>
+        <a href='https://badpeachring.github.io/Scanner/' class='acct-pill' style='border-color:rgba(16,185,129,.5);color:#6ee7b7'>Scanner</a>
+        <button class='acct-pill' id='btn-acct-menu'><span class='st-dot'></span><span id='acct-pill-txt'>Connect</span></button>
       </div>
     </div>
-    <button class='acct-pill' id='btn-acct-menu'><span class='st-dot'></span><span id='acct-pill-txt'>Connect</span></button>
+    <div class='mode-tabs'>
+      <button id='tab-docs' class='mtab active'>📄 Documents</button>
+      <button id='tab-inv' class='mtab'>📦 Inventory ($)</button>
+    </div>
   </header>
 
-  <main class='wrap'>
+  <!-- VIEW 1: DOCUMENTS & PDF ARCHIVE -->
+  <main id='view-docs' class='wrap'>
     <div class='search-wrap'>
       <svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2'><circle cx='11' cy='11' r='8'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>
       <input id='q-search' placeholder='Search documents, text inside scans, dates...'>
@@ -67,13 +73,43 @@
     <div class='chip-row' id='folder-chips'></div>
     <div class='stat-bar'>
       <span id='d-count'>0 documents</span>
-      <button class='link-btn' id='btn-sync-now' style='text-decoration:none;color:var(--acc)'>Sync Drive</button>
+      <button class='link-btn' id='btn-sync-now' style='text-decoration:none;color:var(--acc)'>Sync Drive &amp; Scanner</button>
     </div>
     <div id='work-prog' class='prog'></div>
     <div id='doc-grid' class='doc-grid'></div>
   </main>
 
-  <div class='dock'>
+  <!-- VIEW 2: UNIFIED INVENTORY & VALUATION HUB -->
+  <main id='view-inv' class='wrap hidden'>
+    <div id='inv-val-grid' class='val-grid'></div>
+    <div class='inv-actions'>
+      <button id='inv-sync-btn' class='btn pri'>☁ Sync Scanner + Drive</button>
+      <label class='btn cy' style='display:block'>📥 Import Bundle / CSV<input id='inv-import-file' type='file' accept='.json,.csv' class='hidden'></label>
+      <button id='inv-ai-copy' class='btn'>📋 Copy Unpriced (AI)</button>
+      <button id='inv-ai-import' class='btn grn'>🤖 Import AI Prices</button>
+    </div>
+    <div class='g2' style='margin-bottom:8px'>
+      <input id='inv-search' class='fi' placeholder='Search Sharpie tag, brand, model, bin...' style='padding:9px 11px;font-size:13px'>
+      <div style='display:flex;gap:6px'>
+        <select id='inv-price-filt' class='fi' style='padding:8px;font-size:12px'>
+          <option value='all'>All Prices</option>
+          <option value='unpriced'>Needs Price</option>
+          <option value='verified'>Verified Only</option>
+        </select>
+        <button id='inv-csv-btn' class='btn' style='padding:8px 10px;white-space:nowrap'>CSV $</button>
+      </div>
+    </div>
+    <div id='inv-domain-chips' class='chip-row'></div>
+    <div id='inv-salvage-strip' class='salv-strip hidden'></div>
+    <div class='stat-bar'>
+      <span id='inv-count-lbl'>0 items</span>
+      <span id='inv-privacy-note' style='font-size:11px;color:var(--acc);font-weight:700'></span>
+    </div>
+    <div id='inv-list' class='inv-list'></div>
+  </main>
+
+  <!-- BOTTOM DOCK FOR DOCUMENTS -->
+  <div id='dock-docs' class='dock'>
     <div class='dock-in'>
       <label class='dock-btn pri'>
         <svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.3'><path d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/><circle cx='12' cy='13' r='4'/></svg>
@@ -85,6 +121,14 @@
         Import PDF
         <input type='file' id='pdf-input' accept='image/*,.pdf,application/pdf' multiple style='display:none'>
       </label>
+    </div>
+  </div>
+
+  <!-- BOTTOM DOCK FOR INVENTORY -->
+  <div id='dock-inv' class='dock hidden'>
+    <div class='dock-in'>
+      <a href='https://badpeachring.github.io/Scanner/' class='dock-btn pri'>📸 Open Shop Scanner</a>
+      <button id='inv-add-btn' class='dock-btn sec'>+ Manual Item</button>
     </div>
   </div>
 </div>
@@ -138,6 +182,41 @@
   </div>
 </div>
 
+<!-- INVENTORY ITEM EDITOR MODAL -->
+<div class='modal' id='inv-modal'>
+  <div class='sheet'>
+    <div class='sh-h'><h2 id='im-head'>Inventory Item</h2><button class='icon-x' id='im-close'>✕</button></div>
+    <input type='hidden' id='im-id'>
+    <div class='g2'>
+      <div><label class='fl'>Domain</label><select class='fi' id='im-domain'><option value='tools'>Tools ($)</option><option value='salvage'>Salvage &amp; Parts</option><option value='pantry'>Food Pantry</option><option value='world_props'>3D Props</option></select></div>
+      <div><label class='fl'>Sharpie / Tape Code</label><input class='fi' id='im-tag' placeholder='TBR-001 or BOX-014'></div>
+    </div>
+    <label class='fl'>Item Name</label><input class='fi' id='im-name' placeholder='e.g. Milwaukee M18 Fuel Impact Driver'>
+    <div class='g2'>
+      <div><label class='fl'>Brand</label><input class='fi' id='im-brand'></div>
+      <div><label class='fl'>Model #</label><input class='fi' id='im-model'></div>
+    </div>
+    <div class='g3'>
+      <div><label class='fl'>Qty</label><input class='fi' id='im-qty' type='number' value='1' min='1'></div>
+      <div><label class='fl'>Unit $ (Verified)</label><input class='fi' id='im-price' type='number' step='0.01'></div>
+      <div><label class='fl'>New Repl $</label><input class='fi' id='im-repl' type='number' step='0.01'></div>
+    </div>
+    <div class='g2'>
+      <div><label class='fl'>Location</label><input class='fi' id='im-loc' placeholder='Shop > Chest > D1'></div>
+      <div><label class='fl'>Salvage Source</label><input class='fi' id='im-src' placeholder='e.g. Dryer #1'></div>
+    </div>
+    <div class='g2'>
+      <div><label class='fl'>Serial #</label><input class='fi' id='im-serial'></div>
+      <div><label class='fl'>Condition</label><select class='fi' id='im-cond'><option>Good</option><option>New</option><option>Used</option><option>Salvaged</option><option>Needs Repair</option></select></div>
+    </div>
+    <label class='fl'>Notes &amp; Specs</label><textarea class='fi' id='im-notes' rows='3'></textarea>
+    <div class='brow'>
+      <button class='btn grn' id='im-save'>Save Item</button>
+      <button class='btn dan' id='im-del'>Delete Item</button>
+    </div>
+  </div>
+</div>
+
 <!-- ACCOUNT MENU MODAL -->
 <div class='modal' id='acct-modal'>
   <div class='sheet'>
@@ -149,7 +228,7 @@
     </div>
     <div class='brow'>
       <button class='btn pri' id='am-conn'>Reconnect Drive</button>
-      <button class='btn grn' id='am-sync'>Sync Now</button>
+      <button class='btn grn' id='am-sync'>Sync All Now</button>
     </div>
     <button class='btn dan' id='am-signout' style='width:100%;margin-top:10px'>Sign Out &amp; Switch Account</button>
   </div>
@@ -157,8 +236,9 @@
 
 <script src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'></script>
 <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
-<script src='./db-core.js?v=2'></script>
+<script src='./db-core.js?v=3'></script>
 <script src='./db-scanner.js?v=2'></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=2');</script>
+<script src='./db-inventory.js?v=3'></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=3');</script>
 </body>
 </html>
