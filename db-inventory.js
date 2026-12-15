@@ -49,7 +49,7 @@ window.VAULT_INV=(()=>{
       // PRIVACY LOCK: Work workspace physically rejects personal/pantry records
       if(activeAcct.id==='work'&&(raw.owner==='personal'||raw.domain==='pantry'||raw.domain==='worlds')){blocked++;continue;}
       const id=raw.id||('imp_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6));
-      const existing=ownItems.find(x=>x.id===id||(raw.serialNum&&x.serialNum&&x.serialNum.toLowerCase()===String(raw.serialNum).toLowerCase())||(raw.assetTag&&x.assetTag&&x.assetTag.toLowerCase()===String(raw.assetTag).toLowerCase()));
+      const existing=ownItems.find(x=>x.id===id||(raw.serialNum&&x.serialNum&&x.serialNum.toLowerCase()===String(raw.serialNum).toLowerCase())||(raw.assetTag&&x.assetTag&&x.assetTag.toLowerCase()===String(raw.assetTag).toLowerCase())||(raw.barcode&&x.barcode&&raw.domain!=='tools'&&x.barcode===String(raw.barcode)));
       const clean={
         id:existing?existing.id:id,
         owner:activeAcct.id==='work'?'work':(raw.owner||'personal'),
