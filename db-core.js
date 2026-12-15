@@ -15,7 +15,7 @@ window.VAULT=(()=>{
       id:'personal',name:'Seth McNab (Master)',email:'sethmcnab13@gmail.com',
       rootFolder:'Personal_Vault_Database',indexFile:'personal-vault-index.json',
       invIndexFile:'personal-inventory-index.json',scannerInboxFile:'personal-scanner-inbox.json',
-      storeKey:'db_personal_items_v2',sessKey:'vault_sess_pers_v2',
+      storeKey:'db_personal_items_v2',sessKey:'vault_sess_pers_v3',
       tagLabel:'Category / Note',tagPlaceholder:'e.g. 2026 Taxes, Truck',
       folders:[{id:'Taxes & Legal',label:'Taxes & Legal'},{id:'Receipts',label:'Receipts'},{id:'Home & Vehicles',label:'Home & Vehicles'},{id:'Medical',label:'Medical'},{id:'Personal',label:'Personal'}]
     }
