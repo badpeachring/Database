@@ -7,7 +7,7 @@ window.VAULT=(()=>{
       id:'work',name:'The Bespoke Renewal',email:'thebespokerenewal@gmail.com',
       rootFolder:'TBR_Work_Database',indexFile:'tbr-work-index.json',
       invIndexFile:'tbr-inventory-index.json',scannerInboxFile:'tbr-scanner-inbox.json',
-      storeKey:'db_work_items_v2',sessKey:'vault_sess_work_v2',
+      storeKey:'db_work_items_v2',sessKey:'vault_sess_work_v3',
       tagLabel:'Zoo / Facility',tagPlaceholder:'e.g. Detroit Zoo',
       folders:[{id:'Historical',label:'Historical'},{id:'Bids & Specs',label:'Bids & Specs'},{id:'Diagnostics',label:'Diagnostics'},{id:'Contracts',label:'Contracts'},{id:'General',label:'General'}]
     },
