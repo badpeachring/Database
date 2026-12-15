@@ -66,9 +66,36 @@
 
   <!-- VIEW 1: DOCUMENTS & PDF ARCHIVE -->
   <main id='view-docs' class='wrap'>
+    <div id='doc-intel-strip' class='val-grid'></div>
+    <div class='inv-actions'>
+      <button id='btn-open-dir' class='btn pri'>👥 Contacts &amp; Leads</button>
+      <button id='btn-doc-ai-copy' class='btn cy'>📋 Copy Unparsed (AI)</button>
+      <button id='btn-doc-ai-import' class='btn grn'>🤖 Import AI Data</button>
+      <button id='btn-doc-csv' class='btn'>📊 Jobs CSV</button>
+    </div>
     <div class='search-wrap'>
       <svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2'><circle cx='11' cy='11' r='8'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>
       <input id='q-search' placeholder='Search documents, text inside scans, dates...'>
+    </div>
+    <div class='g3' style='margin-bottom:8px'>
+      <select id='doc-status-filt' class='fi' style='padding:7px 8px;font-size:11px'>
+        <option value='all'>All Statuses</option>
+        <option value='won'>✅ Accepted &amp; Done</option>
+        <option value='pipeline'>💬 Leads &amp; Bids</option>
+        <option value='lead'>💬 Leads Only</option>
+        <option value='bid'>📋 Bids Only</option>
+        <option value='accepted'>✅ Accepted Only</option>
+        <option value='completed'>🏁 Completed Only</option>
+        <option value='general'>📁 General / Ref</option>
+      </select>
+      <select id='doc-year-filt' class='fi' style='padding:7px 8px;font-size:11px'><option value='all'>All Years</option></select>
+      <select id='doc-sort-sel' class='fi' style='padding:7px 8px;font-size:11px'>
+        <option value='recent'>Sort: Scanned</option>
+        <option value='date_desc'>Date: Newest</option>
+        <option value='date_asc'>Date: Oldest</option>
+        <option value='sqft_desc'>Sq Ft: Largest</option>
+        <option value='val_desc'>Value: Highest</option>
+      </select>
     </div>
     <div class='chip-row' id='folder-chips'></div>
     <div class='stat-bar'>
@@ -169,6 +196,21 @@
       <div><label class='fl'>Folder</label><select class='fi' id='m-folder'></select></div>
       <div><label class='fl' id='m-tag-lbl'>Tag</label><input class='fi' id='m-tag'></div>
     </div>
+    <div class='g2'>
+      <div><label class='fl'>Document / Job Date</label><input class='fi' id='m-docdate' type='date'></div>
+      <div><label class='fl'>Job Status</label><select class='fi' id='m-status'><option value='general'>📁 General / Ref</option><option value='lead'>💬 Lead (Talked About)</option><option value='bid'>📋 Bid / Quoted</option><option value='accepted'>✅ Accepted / Won</option><option value='completed'>🏁 Completed</option><option value='declined'>❌ Lost / Declined</option></select></div>
+    </div>
+    <div class='g2'>
+      <div><label class='fl'>Square Footage (Sq Ft)</label><input class='fi' id='m-sqft' type='number' step='1' placeholder='e.g. 1450'></div>
+      <div><label class='fl'>Bid / Contract Value ($)</label><input class='fi' id='m-jval' type='number' step='0.01' placeholder='Optional'></div>
+    </div>
+    <label class='fl'>Lead Follow-Up / Next Step</label>
+    <input class='fi' id='m-followup' placeholder='e.g. Call back Spring 2027 about Penguin deck'>
+    <div style='display:flex;justify-content:space-between;align-items:center;margin-top:10px'>
+      <label class='fl' style='margin:0'>Relevant Contacts (Name | Phone | Email)</label>
+      <button type='button' class='btn-xs grn' id='m-auto-parse'>⚡ Auto-Extract</button>
+    </div>
+    <textarea class='fi' id='m-contacts' rows='3' placeholder='Jane Doe (Curator) | 313-555-0199 | jane@zoo.org' style='font-size:12px;margin-top:5px'></textarea>
     <label class='fl'>Searchable OCR Text</label>
     <textarea class='fi' id='m-text' rows='8' style='font-size:12px;line-height:1.5'></textarea>
     <div class='brow'>
@@ -217,6 +259,20 @@
   </div>
 </div>
 
+<!-- CONTACTS, FACILITIES & LEADS DIRECTORY MODAL -->
+<div class='modal' id='intel-modal'>
+  <div class='sheet'>
+    <div class='sh-h'><h2>Contacts, Facilities &amp; Leads</h2><button class='icon-x' id='dir-close'>✕</button></div>
+    <div class='g3' style='margin-bottom:10px'>
+      <button id='dir-tab-contacts' class='mtab active'>👥 Contacts</button>
+      <button id='dir-tab-facilities' class='mtab'>🏛 Facilities</button>
+      <button id='dir-tab-leads' class='mtab'>💬 Leads</button>
+    </div>
+    <input id='dir-search' class='fi' placeholder='Search contact, phone, email, zoo, lead...' style='margin-bottom:10px;padding:9px 11px;font-size:13px'>
+    <div id='dir-list' class='inv-list'></div>
+  </div>
+</div>
+
 <!-- ACCOUNT MENU MODAL -->
 <div class='modal' id='acct-modal'>
   <div class='sheet'>
@@ -236,9 +292,10 @@
 
 <script src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'></script>
 <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
-<script src='./db-core.js?v=4'></script>
+<script src='./db-core.js?v=5'></script>
+<script src='./db-intel.js?v=1'></script>
 <script src='./db-scanner.js?v=2'></script>
 <script src='./db-inventory.js?v=5'></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=4');</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=5');</script>
 </body>
 </html>

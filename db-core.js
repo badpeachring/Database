@@ -27,6 +27,7 @@ window.VAULT=(()=>{
   const getItems=()=>{if(!acct)return[];try{return JSON.parse(localStorage.getItem(acct.storeKey)||'[]');}catch{return[];}};
   function setItems(arr){
     if(!acct) return;
+    if(window.VAULT_INTEL) arr.forEach(x=>window.VAULT_INTEL.autoEnrichDoc(x));
     try{localStorage.setItem(acct.storeKey,JSON.stringify(arr));}
     catch{
       const slim=arr.map((x,i)=>i>20?{...x,thumb:''}:x);
@@ -226,18 +227,21 @@ window.VAULT=(()=>{
   }
   function renderGrid(){
     if(!acct) return;
+    window.VAULT_INTEL?.renderSummary();
     const q=($('q-search').value||'').trim().toLowerCase(), all=getCombinedDocs();
-    const shown=all.filter(x=>{
+    const matched=all.filter(x=>{
       if(activeFolder==='__shared_work'&&!x._sharedWork) return false;
       if(activeFolder!=='all'&&activeFolder!=='__shared_work'&&x.folder!==activeFolder) return false;
-      return !q||[x.title,x.folder,x.tag,x.text,x.date].join(' ').toLowerCase().includes(q);
+      const cTxt=(x.contacts||[]).map(c=>[c.name,c.role,c.phone,c.email].join(' ')).join(' ');
+      return !q||[x.title,x.folder,x.tag,x.text,x.date,x.docDate,x.jobStatus,x.followUp,x.sqFt,cTxt].join(' ').toLowerCase().includes(q);
     });
+    const shown=window.VAULT_INTEL?window.VAULT_INTEL.filterAndSortDocs(matched):matched;
     $('d-count').textContent=`${shown.length} document${shown.length===1?'':'s'}`;
     if(!shown.length){
       $('doc-grid').innerHTML=`<div class='empty' style='grid-column:1/-1'><b>No documents found</b>Tap <b>Scan Pages</b> below, <b>Import PDF</b>, or pull stacks from your HP 4200e via <b>Scanner</b>.</div>`;
       return;
     }
-    $('doc-grid').innerHTML=shown.map(x=>`<div class='dcard' data-id='${x.id}' data-sh='${x._sharedWork?'1':'0'}'><div class='dthumb'>${x.thumb?`<img src='${x.thumb}' alt=''>`:`<div class='pdf-ic'><svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>${x.pages?x.pages+' pg PDF':'PDF'}</div>`}${x._sharedWork?`<span class='cloud-tag shared'>💼 TBR</span>`:''}<span class='cloud-tag ${x.driveLink?'':'loc'}'>${x.driveLink?'Drive':'Local'}</span></div><div class='dbody'><b>${esc(x.title)}</b><div class='dmeta'><span>${esc(x.folder)}</span><span>${esc(x.date||'')}</span></div>${x.tag?`<div style='font-size:11px;color:var(--acc);font-weight:600'>${esc(x.tag)}</div>`:''}${x.text?`<div class='dsnip'>${esc(x.text.slice(0,95))}</div>`:''}</div></div>`).join('');
+    $('doc-grid').innerHTML=shown.map(x=>`<div class='dcard' data-id='${x.id}' data-sh='${x._sharedWork?'1':'0'}'><div class='dthumb'>${x.thumb?`<img src='${x.thumb}' alt=''>`:`<div class='pdf-ic'><svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>${x.pages?x.pages+' pg PDF':'PDF'}</div>`}${x._sharedWork?`<span class='cloud-tag shared'>💼 TBR</span>`:''}<span class='cloud-tag ${x.driveLink?'':'loc'}'>${x.driveLink?'Drive':'Local'}</span></div><div class='dbody'><b>${esc(x.title)}</b><div class='dmeta'><span>${esc(x.folder)}</span><span>${esc(x.date||'')}</span></div>${x.tag?`<div style='font-size:11px;color:var(--acc);font-weight:600'>${esc(x.tag)}</div>`:''}${window.VAULT_INTEL?window.VAULT_INTEL.cardBadges(x):''}${x.text?`<div class='dsnip'>${esc(x.text.slice(0,95))}</div>`:''}</div></div>`).join('');
     $('doc-grid').querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>openDoc(el.dataset.id,el.dataset.sh==='1'));
   }
   function openDoc(id,isShared){
@@ -249,6 +253,7 @@ window.VAULT=(()=>{
     if(it.thumb) $('m-thumb').src=it.thumb;
     $('m-drive').classList.toggle('hidden',!it.driveLink);
     $('m-drive').onclick=()=>window.open(it.driveLink,'_blank');
+    window.VAULT_INTEL?.populateModal(it,isShared);
     $('m-save').classList.toggle('hidden',isShared);
     $('m-del').classList.toggle('hidden',isShared);
     $('doc-modal').classList.add('open');
@@ -270,11 +275,11 @@ window.VAULT=(()=>{
   $('m-copy').onclick=()=>navigator.clipboard.writeText($('m-text').value).then(()=>toast('OCR text copied'));
   $('m-save').onclick=async()=>{
     const id=$('m-id').value, arr=getItems(), it=arr.find(x=>x.id===id);
-    if(it){it.title=$('m-title').value.trim()||it.title;it.folder=$('m-folder').value;it.tag=$('m-tag').value.trim();it.text=$('m-text').value;setItems(arr);renderChips();renderGrid();await pushIndex();}
+    if(it){it.title=$('m-title').value.trim()||it.title;it.folder=$('m-folder').value;it.tag=$('m-tag').value.trim();it.text=$('m-text').value;window.VAULT_INTEL?.readModalInto(it);setItems(arr);renderChips();renderGrid();await pushIndex();}
     $('doc-modal').classList.remove('open'); toast('Saved');
   };
   $('m-del').onclick=async()=>{if(!confirm('Remove from Vault index? (Original file remains safe in Drive)'))return;setItems(getItems().filter(x=>x.id!==$('m-id').value));renderChips();renderGrid();await pushIndex();$('doc-modal').classList.remove('open');toast('Removed');};
   const savedKey=localStorage.getItem(ACTIVE_KEY);
   if(savedKey&&ACCTS[savedKey]) setTimeout(()=>enterWorkspace(savedKey),0);
-  return {getAcct:()=>acct,isConn,getItems,setItems,uploadFile,pushIndex,syncDrive,getTargetFolderId,findFolderByName,readDriveJson,writeDriveJson,renderChips,renderGrid,toast,signIn};
+  return {getAcct:()=>acct,isConn,getItems,getCombinedDocs,setItems,uploadFile,pushIndex,syncDrive,getTargetFolderId,findFolderByName,readDriveJson,writeDriveJson,renderChips,renderGrid,openDoc,toast,signIn};
 })();
