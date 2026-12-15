@@ -2,10 +2,8 @@
   const $=id=>document.getElementById(id);
   const V=window.VAULT;
   let pages=[], curIdx=0, filterMode='doc', busy=false;
-
   function readDataUrl(file){return new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result||'');r.onerror=()=>res('');r.readAsDataURL(file);});}
   function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
-
   async function renderEnhanced(rawSrc,rot,mode,maxW=1400){
     const img=await loadImg(rawSrc);
     const swap=(rot%180)!==0;
@@ -34,7 +32,6 @@
     }
     return cv.toDataURL('image/jpeg',0.82);
   }
-
   async function makeSmallThumb(src){
     const img=await loadImg(src);
     const sc=Math.min(1,320/img.width), cv=document.createElement('canvas');
@@ -42,7 +39,6 @@
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
     return cv.toDataURL('image/jpeg',0.65);
   }
-
   async function updateStudioView(){
     if(!pages.length) return;
     const p=pages[curIdx];
@@ -52,7 +48,6 @@
     $('st-strip').innerHTML=pages.map((pg,i)=>`<div class='pthumb ${i===curIdx?'active':''}' data-pi='${i}'><img src='${pg.out||pg.raw}'><span>${i+1}</span></div>`).join('');
     $('st-strip').querySelectorAll('[data-pi]').forEach(el=>el.onclick=()=>{curIdx=+el.dataset.pi;updateStudioView();});
   }
-
   async function addCameraFile(file){
     if(!file) return;
     const raw=await readDataUrl(file); if(!raw) return;
@@ -61,7 +56,6 @@
     $('studio-modal').classList.add('open');
     await updateStudioView();
   }
-
   function detectFacility(text){
     if(V.getAcct()?.id!=='work') return '';
     const low=(text||'').toLowerCase();
@@ -72,10 +66,9 @@
         if(nm.length>=4&&low.includes(nm)) return z.name;
       }
     }catch{}
-    const m=(text||'').match(/([A-Z][A-Za-z'&\-\s]{2,26}\s(?:Zoo|Aquarium|Wildlife|Sanctuary|BioPark))/);
+    const m=(text||'').match(/([A-Z][A-Za-z'&\-\s]{2,26}\s(?:Zoo|Aquarium|Wildlife|Sanctuary|BioPark|Park|Museum))/);
     return m?m[1].trim():'';
   }
-
   async function compileAndSaveStudio(){
     if(busy||!pages.length) return;
     busy=true;
@@ -121,35 +114,36 @@
     }catch(e){V.toast('Scan error: '+(e.message||'retry'));}
     pr.style.display='none'; busy=false;
   }
-
-  async function pdfFileToTextAndThumb(file,onProg){
+  async function pdfFileToTextAndThumb(blob,onProg){
     if(!window.pdfjsLib){
       await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
       window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
-    const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
-    let out='', thumb=''; const maxP=Math.min(pdf.numPages,15);
-    for(let p=1;p<=maxP;p++){
-      onProg(`Reading PDF page ${p}/${maxP}...`);
+    const pdf=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+    let out='', thumb='';
+    const totalP=pdf.numPages;
+    const cv=document.createElement('canvas');
+    for(let p=1;p<=totalP;p++){
+      onProg(`Reading page ${p}/${totalP}...`);
       const pg=await pdf.getPage(p), tc=await pg.getTextContent();
       const native=tc.items.map(i=>i.str).join(' ').trim();
       let imgUrl='';
       if(p===1||native.length<25){
-        const vp=pg.getViewport({scale:1.4}), cv=document.createElement('canvas');
+        const vp=pg.getViewport({scale:1.35});
         cv.width=vp.width; cv.height=vp.height;
         await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-        imgUrl=cv.toDataURL('image/jpeg',0.78);
+        imgUrl=cv.toDataURL('image/jpeg',0.76);
         if(p===1) thumb=await makeSmallThumb(imgUrl);
       }
       if(native.length>=25){out+=`\n--- Page ${p} ---\n${native}`;}
       else if(window.Tesseract&&imgUrl){
-        onProg(`OCR PDF page ${p}/${maxP}...`);
+        onProg(`OCR page ${p}/${totalP}...`);
         try{const r=await window.Tesseract.recognize(imgUrl,'eng'); out+=`\n--- Page ${p} ---\n${(r.data.text||'').trim()}`;}catch{}
       }
+      try{pg.cleanup();}catch{}
     }
-    return {text:out.trim(),thumb,pages:pdf.numPages};
+    return {text:out.trim(),thumb,pages:totalP};
   }
-
   async function handleImport(files){
     const arr=[...(files||[])]; if(!arr.length||busy) return;
     busy=true;
@@ -160,7 +154,7 @@
         const f=arr[i], base=f.name.replace(/\.[^.]+$/,'')||`Import_${Date.now()}`;
         let text='', thumb='', pgCount=1;
         if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
-          const res=await pdfFileToTextAndThumb(f,m=>pr.textContent=`[${i+1}/${arr.length}] ${m}`);
+          const res=await pdfFileToTextAndThumb(f,m=>pr.textContent=`[${i+1}/${arr.length}] ${base}: ${m}`);
           text=res.text; thumb=res.thumb; pgCount=res.pages;
         }else{
           pr.textContent=`[${i+1}/${arr.length}] Running OCR...`;
@@ -168,8 +162,8 @@
           thumb=await makeSmallThumb(du);
           if(window.Tesseract){try{const r=await window.Tesseract.recognize(du,'eng');text=(r.data.text||'').trim();}catch{}}
         }
-        const tag=detectFacility(text);
-        const title=tag&&!base.toLowerCase().includes(tag.toLowerCase())?`${tag} — ${base}`:base;
+        const tag=detectFacility(base+'\n'+text);
+        const title=base;
         pr.textContent=`[${i+1}/${arr.length}] Uploading to Drive...`;
         const up=await V.uploadFile(f,f.name,folder);
         const items=V.getItems();
@@ -181,10 +175,48 @@
     }catch(e){V.toast('Import error: '+(e.message||'retry'));}
     pr.style.display='none'; busy=false;
   }
-
+  async function indexDrivePdfs(){
+    if(busy) return;
+    const acct=V.getAcct();
+    if(!acct) return;
+    if(!V.isConn()) return V.signIn(acct.id);
+    busy=true;
+    const pr=$('work-prog'); pr.style.display='block';
+    pr.textContent='Checking Google Drive folders for new PDFs...';
+    try{
+      const files=await V.listUnindexedDriveFiles();
+      if(!files.length){
+        V.toast('All Drive PDFs are already indexed!');
+        pr.style.display='none'; busy=false; return;
+      }
+      for(let i=0;i<files.length;i++){
+        const f=files[i], base=f.name.replace(/\.[^.]+$/,'')||`Scan_${Date.now()}`;
+        pr.textContent=`[${i+1}/${files.length}] Downloading ${base}...`;
+        const blob=await V.downloadDriveBlob(f.id);
+        let text='', thumb='', pgCount=1;
+        if(/\.pdf$/i.test(f.name)||f.mimeType==='application/pdf'){
+          const res=await pdfFileToTextAndThumb(blob,m=>pr.textContent=`[${i+1}/${files.length}] ${base}: ${m}`);
+          text=res.text; thumb=res.thumb; pgCount=res.pages;
+        }else{
+          pr.textContent=`[${i+1}/${files.length}] OCR ${base}...`;
+          const du=await readDataUrl(blob);
+          thumb=await makeSmallThumb(du);
+          if(window.Tesseract){try{const r=await window.Tesseract.recognize(du,'eng');text=(r.data.text||'').trim();}catch{}}
+        }
+        const tag=detectFacility(base+'\n'+text);
+        const items=V.getItems();
+        items.unshift({id:'doc_'+Date.now()+'_'+i,ts:Date.now(),title:base,folder:f.folder,tag,text,pages:pgCount,thumb,driveId:f.id,driveLink:f.link,date:new Date().toLocaleDateString('en-US')});
+        V.setItems(items); V.renderChips(); V.renderGrid();
+        await V.pushIndex();
+      }
+      V.toast(`✅ Indexed all pages of ${files.length} Drive PDF(s)!`);
+    }catch(e){V.toast('Drive Index Error: '+(e.message||'retry'));}
+    pr.style.display='none'; busy=false;
+  }
   $('cam-input').onchange=e=>{pages=[];addCameraFile(e.target.files?.[0]);e.target.value='';};
   $('st-add-page').onchange=e=>{addCameraFile(e.target.files?.[0]);e.target.value='';};
   $('pdf-input').onchange=e=>{handleImport(e.target.files);e.target.value='';};
+  $('btn-index-drive')?.addEventListener('click',indexDrivePdfs);
   $('st-close').onclick=()=>{pages=[];$('studio-modal').classList.remove('open');};
   $('st-f-orig').onclick=()=>{filterMode='orig';updateStudioView();};
   $('st-f-doc').onclick=()=>{filterMode='doc';updateStudioView();};

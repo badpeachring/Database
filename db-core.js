@@ -281,5 +281,39 @@ window.VAULT=(()=>{
   $('m-del').onclick=async()=>{if(!confirm('Remove from Vault index? (Original file remains safe in Drive)'))return;setItems(getItems().filter(x=>x.id!==$('m-id').value));renderChips();renderGrid();await pushIndex();$('doc-modal').classList.remove('open');toast('Removed');};
   const savedKey=localStorage.getItem(ACTIVE_KEY);
   if(savedKey&&ACCTS[savedKey]) setTimeout(()=>enterWorkspace(savedKey),0);
-  return {getAcct:()=>acct,isConn,getItems,getCombinedDocs,setItems,uploadFile,pushIndex,syncDrive,getTargetFolderId,findFolderByName,readDriveJson,writeDriveJson,renderChips,renderGrid,openDoc,toast,signIn};
+  async function listUnindexedDriveFiles(){
+    if(!isConn()||!acct) return [];
+    const rid=await getTargetFolderId('');
+    if(!rid) return [];
+    const folders=[{id:rid,name:acct.folders[0].id}];
+    const sfQ=encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and '${rid}' in parents and trashed=false`);
+    const sfR=await dFetch(`https://www.googleapis.com/drive/v3/files?q=${sfQ}&pageSize=50&fields=files(id,name)`);
+    const sfList=(sfR?await sfR.json():{}).files||[];
+    sfList.forEach(sf=>{if(!sf.name.startsWith('_')) folders.push({id:sf.id,name:sf.name});});
+    const knownIds=new Set(getItems().map(x=>x.driveId).filter(Boolean));
+    const validNames=new Set(acct.folders.map(f=>f.id));
+    const found=[];
+    for(const fl of folders){
+      let pt='';
+      do{
+        const fq=encodeURIComponent(`'${fl.id}' in parents and trashed=false and (mimeType='application/pdf' or mimeType contains 'image/')`);
+        const r=await dFetch(`https://www.googleapis.com/drive/v3/files?q=${fq}&pageSize=100&fields=nextPageToken,files(id,name,mimeType,webViewLink)${pt?'&pageToken='+encodeURIComponent(pt):''}`);
+        if(!r||!r.ok) break;
+        const d=await r.json();
+        (d.files||[]).forEach(f=>{
+          if(knownIds.has(f.id)) return;
+          knownIds.add(f.id);
+          found.push({id:f.id,name:f.name,mimeType:f.mimeType,folder:validNames.has(fl.name)?fl.name:acct.folders[0].id,link:f.webViewLink||`https://drive.google.com/file/d/${f.id}/view`});
+        });
+        pt=d.nextPageToken||'';
+      }while(pt);
+    }
+    return found;
+  }
+  async function downloadDriveBlob(fileId){
+    const r=await dFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`);
+    if(!r||!r.ok) throw new Error('Drive download failed');
+    return await r.blob();
+  }
+  return {getAcct:()=>acct,isConn,getItems,getCombinedDocs,setItems,uploadFile,pushIndex,syncDrive,getTargetFolderId,findFolderByName,readDriveJson,writeDriveJson,listUnindexedDriveFiles,downloadDriveBlob,renderChips,renderGrid,openDoc,toast,signIn};
 })();
