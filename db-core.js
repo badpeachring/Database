@@ -89,7 +89,7 @@ window.VAULT=(()=>{
     try{await loadGis();}catch(e){return toast(e.message);}
     google.accounts.oauth2.initTokenClient({
       client_id:CID, hint:target.email,
-      scope:'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/drive.file',
+      scope:'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly',
       callback:async resp=>{
         if(resp.error) return toast('Sign-in error: '+resp.error);
         const info=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+resp.access_token}})).json();
